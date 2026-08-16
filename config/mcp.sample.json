@@ -1,0 +1,10 @@
+{
+  "_comment": "Machine-specific. Point an MCP client (Claude Code / Claude Desktop / Codex / Hermes / OpenClaw) at this single server. Use the project venv python (has ras-commander + mcp). Ras.exe is auto-detected (<repo>/.local/HEC-RAS/<ver>/Ras.exe, then C:/Program Files (x86)/HEC/HEC-RAS/<ver>/Ras.exe, newest wins); add \"env\": {\"HECRAS_EXE\": \"...\\\\Ras.exe\"} to force a specific install.",
+  "mcpServers": {
+    "hec-ras": {
+      "command": "D:\\codex project\\Agentic HEC-RAS\\.venv\\Scripts\\python.exe",
+      "args": ["-m", "hecras_mcp.server"],
+      "cwd": "D:\\codex project\\Agentic HEC-RAS"
+    }
+  }
+}

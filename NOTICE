@@ -1,0 +1,11 @@
+Agentic HEC-RAS
+Copyright (c) 2026 Zhonghao Zhang
+
+HEC-RAS is developed by the U.S. Army Corps of Engineers Hydrologic Engineering
+Center (HEC) and is distributed by HEC free of charge; it is not open-source
+software and is not included in or redistributed by this project. Running a
+model requires your own HEC-RAS installation (Windows). This project is an
+independent integration layer built on ras-commander (MIT), h5py, pandas,
+matplotlib and the Model Context Protocol. Example model data referenced in the
+documentation ("Muncie", "Bald Eagle Creek") are HEC's official example
+projects, downloaded separately from HEC.

@@ -1,0 +1,15 @@
+# private, machine-specific: HEC-RAS install, installers, example zips, pip cache, notes
+.local/
+.venv/
+runs/
+_scratch/
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+config/mcp.local.json
+# HEC-RAS run outputs if a project is ever placed inside the repo
+*.p??.hdf
+*.p??.tmp.hdf
+*.bco??
+*.computeMsgs.txt

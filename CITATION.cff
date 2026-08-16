@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+title: "Agentic HEC-RAS"
+message: "If you use this software, please cite it."
+type: software
+authors:
+  - family-names: Zhang
+    given-names: Zhonghao
+    affiliation: University of Victoria
+    email: zhonghaoz@uvic.ca
+abstract: >-
+  A headless, natural-language-driven, automated modelling workflow for HEC-RAS.
+  A single Model Context Protocol (MCP) server plus skills wrap ras-commander and
+  h5py so an agent can inspect a HEC-RAS project, edit boundary hydrographs and
+  plan settings, run plans headless (Ras.exe -c), read HDF results, compare
+  scenarios, plot and write provenance manifests without the GUI.
+keywords:
+  - HEC-RAS
+  - river hydraulics
+  - flood modelling
+  - agentic modelling
+  - Model Context Protocol
+  - reproducible modelling
+license: MIT
+repository-code: "https://github.com/Zhonghao1995/Agentic-HEC-RAS"
