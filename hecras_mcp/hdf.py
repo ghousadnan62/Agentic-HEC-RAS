@@ -195,6 +195,28 @@ def xsec_peaks(ds, variable: str) -> dict:
     return out
 
 
+def steady_summary(hdf: str | Path, top_n: int = 10) -> dict | None:
+    """Steady-flow plans: profiles + per-profile max WSE / flow (from ras-commander get_steady_results)."""
+    try:
+        with quiet():
+            names = list(rc().HdfResultsPlan.get_steady_profile_names(Path(hdf)) or [])
+            df = rc().HdfResultsPlan.get_steady_results(Path(hdf))
+    except Exception:  # noqa: BLE001
+        return None
+    if df is None or len(df) == 0:
+        return {"profiles": names, "n_cross_sections": 0, "per_profile": []}
+    per = []
+    for prof, sub in df.groupby("profile", sort=False):
+        i = sub["wsel"].astype(float).idxmax()
+        per.append({
+            "profile": str(prof), "n_xs": int(len(sub)),
+            "max_wse": jsonable(sub.loc[i, "wsel"]), "max_wse_station": str(sub.loc[i, "node_id"]),
+            "max_flow": jsonable(sub["flow"].astype(float).max()),
+            "max_velocity": jsonable(sub["velocity"].astype(float).max()),
+        })
+    return {"profiles": names, "n_cross_sections": int(df["node_id"].nunique()), "per_profile": per[:top_n]}
+
+
 # ---------------------------------------------------------------- 2D mesh
 
 def mesh_names(hdf: str | Path) -> list[str]:

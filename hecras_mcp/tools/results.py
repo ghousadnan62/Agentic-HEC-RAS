@@ -34,12 +34,16 @@ def _summary(a: dict) -> dict:
         "runtime": H.runtime(p),
         "units": {"flow": H.unit_for("flow", units), "wse": H.unit_for("wse", units), "velocity": H.unit_for("velocity", units)},
     }
-    try:
-        ds = H.xsec_dataset(p)
-        out["cross_sections"] = H.xsec_summary(ds, top_n) if ds is not None and ds.sizes.get("cross_section", 0) else None
-    except Exception as exc:  # noqa: BLE001
+    if raw["steady"]:
         out["cross_sections"] = None
-        out["cross_sections_error"] = f"{type(exc).__name__}: {exc}"
+        out["steady"] = H.steady_summary(p, top_n)
+    else:
+        try:
+            ds = H.xsec_dataset(p)
+            out["cross_sections"] = H.xsec_summary(ds, top_n) if ds is not None and ds.sizes.get("cross_section", 0) else None
+        except Exception as exc:  # noqa: BLE001
+            out["cross_sections"] = None
+            out["cross_sections_error"] = f"{type(exc).__name__}: {exc}"
     out["mesh_areas"] = H.mesh_summary(p)
     out["reference_lines"] = H.ref_summary(H.ref_series(p, "ref_line"))
     out["reference_points"] = H.ref_summary(H.ref_series(p, "ref_point"))

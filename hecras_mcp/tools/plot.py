@@ -99,7 +99,8 @@ def _plot_profile(a: dict, plt) -> dict:
             except (ValueError, KeyError):
                 continue
         if not pts:
-            raise ValueError(f"no cross sections for reach {want!r}; reaches: {sorted({f'{r['river']}/{r['reach']}' for r in rows})}")
+            reaches = sorted({r["river"] + "/" + r["reach"] for r in rows})
+            raise ValueError(f"no cross sections for reach {want!r}; reaches: {reaches}")
         pts.sort()
         reach_label = pts[0][2] if len({p[2] for p in pts}) == 1 else "all reaches"
         xs, ys = [p[0] for p in pts], [p[1] for p in pts]
