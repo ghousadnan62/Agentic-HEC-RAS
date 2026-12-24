@@ -13,7 +13,7 @@ authors = [{name = "Zhonghao Zhang", email = "zhonghaoz@uvic.ca"}]
 keywords = ["HEC-RAS", "MCP", "agentic", "hydraulics", "flood modelling", "ras-commander"]
 dependencies = [
   "mcp>=1.28",
-  "ras-commander>=0.99.1",
+  "ras-commander[compute]==0.128.0",
   "h5py>=3.10",
   "numpy",
   "pandas>=2.0",
