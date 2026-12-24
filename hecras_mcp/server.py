@@ -16,6 +16,7 @@ import mcp.types as types
 from mcp.server import Server
 from mcp.server.stdio import stdio_server
 
+from . import guard
 from .registry import discover_tools
 
 _TOOLS = {t.name: t for t in discover_tools()}
@@ -27,14 +28,16 @@ def _safe_invoke(tool, arguments: dict | None) -> dict:
     """Run a tool handler, coercing any failure to the ``{ok:false}`` shape the
     handlers already use for logic errors, so the agent sees one failure shape."""
     try:
-        return tool.handler(arguments or {})
+        safe, extra = guard.check(tool.name, arguments or {})
+        return {**tool.handler(safe), **extra}
     except Exception as exc:  # noqa: BLE001 - deliberately broad: it is the contract
         return {"ok": False, "error": f"{type(exc).__name__}: {exc}"}
 
 
 def _tool_specs() -> list[types.Tool]:
     return [
-        types.Tool(name=t.name, description=t.description, inputSchema=t.input_schema)
+        types.Tool(name=t.name, description=t.description + guard.NOTE,
+                   inputSchema=guard.public_schema(t.input_schema))
         for t in _TOOLS.values()
     ]
 
