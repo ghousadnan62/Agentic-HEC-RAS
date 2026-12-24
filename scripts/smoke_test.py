@@ -23,14 +23,15 @@ async def _stdio_roundtrip() -> set:
     from mcp.client.session import ClientSession
     from mcp.client.stdio import StdioServerParameters, stdio_client
 
-    params = StdioServerParameters(command=sys.executable, args=["-m", "hecras_mcp.server"], cwd=ROOT)
+    import tempfile
+    env = {**os.environ, "HECRAS_MCP_ROOT": tempfile.gettempdir()}  # the server only works inside this folder
+    params = StdioServerParameters(command=sys.executable, args=["-m", "hecras_mcp.server"], cwd=ROOT, env=env)
     async with stdio_client(params) as (read, write):
         async with ClientSession(read, write) as session:
             await session.initialize()
             listed = await session.list_tools()
             names = {t.name for t in listed.tools}
             # one cheap live call: manifest write into a temp file
-            import tempfile
             out = os.path.join(tempfile.gettempdir(), "hecras_mcp_smoke_manifest.json")
             res = await session.call_tool("ras_manifest_write", {"out_json": out, "case": "smoke", "notes": "smoke test"})
             text = res.content[0].text if getattr(res, "content", None) else ""
