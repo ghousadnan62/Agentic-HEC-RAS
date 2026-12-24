@@ -19,6 +19,25 @@
 > [Agentic-MIKE-Plus](https://github.com/Zhonghao1995/Agentic-MIKE-Plus) (MIKE+): together they cover
 > sewer network → river / 2D flood hydraulics under one agentic pattern.
 
+## What this fork changes
+
+This is a modified fork of [Zhonghao1995/Agentic-HEC-RAS](https://github.com/Zhonghao1995/Agentic-HEC-RAS).
+The MCP server applies these rules to every tool call (`hecras_mcp/guard.py`):
+
+- **One allowed folder.** `HECRAS_MCP_ROOT` is required and must be an existing folder. Every path must be inside it,
+  except the source of `ras_project_copy`, which is only read. Relative paths start from this folder.
+- **No replaced folders.** `dest` and `run_dir` must be new folders. The `overwrite` argument is not available.
+- **HEC-RAS terms are never accepted for you.** The `accept_tcu` argument is not available. If the terms form blocks a
+  run, the run is stopped and reported; open HEC-RAS once and accept the terms yourself.
+- **`Ras.exe` comes from the configuration** (`HECRAS_EXE` or auto-detect), not from a tool call.
+- **Backups.** Project text files are copied to `_ras_mcp_backups` in the allowed folder before each edit or in-place run.
+
+It also installs `ras-commander[compute]` (pinned to 0.128.0), which `ras_run` needs. `tests/test_live_channel.py` runs a
+uniform channel in HEC-RAS and checks the depth against Manning's equation; it passed on Windows with HEC-RAS 7.0.
+
+These rules apply to the MCP server only. `scripts/call_tool.py` and `scripts/e2e_muncie.py` call the tools directly and
+bypass them. The skills and `docs/` are unchanged from the original and still describe the original defaults.
+
 ## Install: just tell your agent
 
 Paste this to your AI coding agent (Claude Code, Codex, Hermes, OpenClaw):
@@ -26,13 +45,13 @@ Paste this to your AI coding agent (Claude Code, Codex, Hermes, OpenClaw):
 ```text
 Install "Agentic HEC-RAS" for me: an MCP server + skills to drive HEC-RAS headless.
 
-1. Clone https://github.com/Zhonghao1995/Agentic-HEC-RAS and skim its README.
+1. Clone https://github.com/ghousadnan62/Agentic-HEC-RAS and skim its README.
 2. With Python 3.10+:
      python -m venv .venv
      .venv\Scripts\python.exe -m pip install -e .
-3. Register with me (Claude Code):
-     claude mcp add hec-ras -- "<abs-repo>\.venv\Scripts\python.exe" -m hecras_mcp.server
-   (Codex / Hermes / OpenClaw: copy config/mcp.sample.json)
+3. Ask me which existing folder will hold my HEC-RAS working copies, then register with me (Claude Code):
+     claude mcp add hec-ras --env "HECRAS_MCP_ROOT=<working-folder>" -- "<abs-repo>\.venv\Scripts\python.exe" -m hecras_mcp.server
+   (Codex / Hermes / OpenClaw: copy config/mcp.sample.json and add "env": {"HECRAS_MCP_ROOT": "<working-folder>"})
 4. Copy skills/* into ~/.claude/skills/, then run scripts/smoke_test.py (should list 10 tools).
 5. Tell me which tools need HEC-RAS installed (only ras_run does) and where Ras.exe was found
    (set HECRAS_EXE if it was not).
@@ -112,15 +131,15 @@ Full evidence (commands, tool returns, and the honest scope boundary) is in **[d
 - Building a new model (terrain, 2D mesh, cross sections, infiltration layers, structures) still needs RAS Mapper / the GUI.
 - Runs need Windows + HEC-RAS. HEC-RAS 7.0.1 ships Linux compute engines (`RasUnsteady`, run via WSL) but they need
   Windows-side preprocessing; they are not wired into `ras_run` yet.
-- HEC-RAS may show its *Terms and Conditions for Use* form on headless launches; `ras_run` accepts it for you
-  (`accept_tcu`, default true — read the terms at hec.usace.army.mil/software/hec-ras) and kills runs after `timeout_s`.
+- HEC-RAS may show its *Terms and Conditions for Use* form on headless launches; this fork's server never accepts it for
+  you. It stops the run and reports it, so open HEC-RAS once and accept the terms yourself. Runs are killed after `timeout_s`.
 - Gridded (DSS) precipitation and steady-flow (`.f##`) profiles are read but not edited.
 
 ## Development
 
 ```bash
 pip install -e ".[dev]"
-pytest                          # ~3 s, no HEC-RAS needed
+pytest                          # the live test is skipped if HEC-RAS is not installed
 python scripts/smoke_test.py    # tool discovery + real stdio MCP round-trip
 python scripts/call_tool.py --list
 python scripts/call_tool.py ras_results_summary "{\"hdf\": \"C:/models/Muncie/Muncie.p03.hdf\"}"
